@@ -55,11 +55,12 @@ public class CsvOutcomeSink implements OutcomeSink {
     private int deferredCount;
     private boolean closed;
 
-    public CsvOutcomeSink(Path outputDir, String runId) {
-        this.runId = runId;
+    public CsvOutcomeSink(Path outputDir, String preferredRunId) {
         this.outputDir = outputDir;
         try {
             Files.createDirectories(outputDir);
+            String runId = availableRunId(outputDir, preferredRunId);
+            this.runId = runId;
             this.accepted = printer(outputDir.resolve("accepted-" + runId + ".csv"),
                     "lineNumber", "orderReference", "apiOrderId", "submittedAt", "source");
             this.rejected = printer(outputDir.resolve("rejected-" + runId + ".csv"),
@@ -135,6 +136,26 @@ public class CsvOutcomeSink implements OutcomeSink {
         closeQuietly(accepted, "accepted");
         closeQuietly(rejected, "rejected");
         closeQuietly(deferred, "deferred");
+    }
+
+    /**
+     * A run id that has no reports on disk yet, suffixing {@code -2}, {@code -3}, … if needed.
+     *
+     * <p>Overwriting a previous run's reports would destroy the only record that it happened —
+     * which is the same failure this client exists to prevent, one level up. Timestamps make a
+     * collision unlikely; this makes it impossible.
+     */
+    private static String availableRunId(Path outputDir, String preferred) {
+        String candidate = preferred;
+        for (int suffix = 2; taken(outputDir, candidate); suffix++) {
+            candidate = preferred + "-" + suffix;
+        }
+        return candidate;
+    }
+
+    private static boolean taken(Path outputDir, String runId) {
+        return Files.exists(outputDir.resolve("accepted-" + runId + ".csv"))
+                || Files.exists(outputDir.resolve("summary-" + runId + ".txt"));
     }
 
     private static CSVPrinter printer(Path file, String... headers) throws IOException {

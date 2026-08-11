@@ -56,8 +56,15 @@ import java.util.stream.Stream;
 public class BatchProcessor {
 
     private static final Logger log = LoggerFactory.getLogger(BatchProcessor.class);
+    /**
+     * Millisecond resolution, not seconds. A small feed takes well under a second, so two feeds
+     * processed back to back would otherwise share a run id and the second would overwrite the
+     * first's reports — losing the record of a completed run in a client whose entire promise is
+     * that nothing is lost. {@link com.mfclient.warehousing.outcome.CsvOutcomeSink} closes the
+     * remaining gap by refusing to reuse an id that already has files on disk.
+     */
     private static final DateTimeFormatter RUN_ID =
-            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(java.time.ZoneOffset.UTC);
+            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS").withZone(java.time.ZoneOffset.UTC);
     private static final String UNKNOWN_REFERENCE = "(unknown)";
 
     private final List<FeedReader> readers;
