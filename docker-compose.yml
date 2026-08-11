@@ -1,0 +1,45 @@
+# One command to see the whole thing work:
+#
+#   docker compose up --build
+#
+# WireMock stands in for the Warehousing API using the stubs in ./wiremock/mappings,
+# which are transcribed from the developer portal. The client processes every feed in
+# ./data/in and writes its reports to ./data/out on the host.
+#
+# To point the same image at the real API instead, change two variables:
+#   MF_BASE_URL=https://api.mainfreight.com
+#   MF_API_KEY=<the issued key>
+# and drop the wiremock service. Nothing else changes.
+
+services:
+
+  wiremock:
+    image: wiremock/wiremock:3.13.1
+    container_name: mf-wiremock
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./wiremock:/home/wiremock:ro
+    command:
+      - --global-response-templating
+      - --verbose
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/__admin/health"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  client:
+    build: .
+    container_name: mf-client
+    depends_on:
+      wiremock:
+        condition: service_healthy
+    environment:
+      MF_BASE_URL: http://wiremock:8080
+      MF_API_KEY: local-development-key
+      MF_REGION: NZ
+    volumes:
+      # Feeds in, reports and idempotency state out — all visible on the host, because
+      # the reports are the deliverable and nobody should need `docker cp` to read them.
+      - ./data:/app/data

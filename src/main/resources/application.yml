@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: warehousing-client
+  main:
+    banner-mode: off
+
+mfclient:
+  api:
+    # The mock-to-real swap is these two values and nothing else.
+    #   real:  MF_BASE_URL=https://api.mainfreight.com  MF_API_KEY=<issued key>
+    #   local: leave both unset — WireMock answers on 8089
+    base-url: ${MF_BASE_URL:http://localhost:8089}
+    api-key: ${MF_API_KEY:}
+    region: ${MF_REGION:NZ}
+    order-path: /warehousing/1.1/Customers/Order
+    connect-timeout: 3s
+    read-timeout: 10s
+    # The developer portal documents no idempotency header. Set one here if Mainfreight
+    # confirms it and the client starts sending orderReference in it — no code change.
+    idempotency-header: ${MF_IDEMPOTENCY_HEADER:}
+    tls-protocols: [TLSv1.2, TLSv1.3]
+
+  feed:
+    input-dir: ${MF_INPUT_DIR:./data/in}
+    output-dir: ${MF_OUTPUT_DIR:./data/out}
+
+  idempotency:
+    store-path: ${MF_STATE_FILE:./data/state/processed.log}
+    enabled: true
+
+  validation:
+    max-future-days: 365
+
+  resilience:
+    retry:
+      max-attempts: 3          # one call plus two retries
+      wait-duration: 500ms
+      backoff-multiplier: 2.0
+    circuit-breaker:
+      sliding-window-size: 10
+      minimum-number-of-calls: 5
+      failure-rate-threshold: 50
+      wait-duration-in-open-state: 20s
+      permitted-calls-in-half-open-state: 3
+    pause:
+      poll-interval: 250ms
+      max-wait: 5m
+      max-cycles: 3
+
+logging:
+  level:
+    root: INFO
+    com.mfclient.warehousing: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level %-32logger{32} %msg%n"

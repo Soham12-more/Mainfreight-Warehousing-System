@@ -1,0 +1,263 @@
+openapi: 3.0.3
+
+# ---------------------------------------------------------------------------
+# PROVENANCE — this file is transcribed from Mainfreight's public developer
+# portal. It is not a guess, and it is not generated from a live endpoint.
+# Every field below traces to one of these pages, read 2026-08-11:
+#
+#   Warehousing API index   https://developer.mainfreight.com/global/en/global-home/warehousing-api.aspx
+#   Order Create            https://developer.mainfreight.com/global/en/global-home/warehousing-api/order-create.aspx
+#   External References     https://developer.mainfreight.com/global/en/global-home/warehousing-api/external-references.aspx
+#   Response Codes          https://developer.mainfreight.com/global/en/global-home/getting-started/response-codes.aspx
+#   Region parameter        https://developer.mainfreight.com/global/en/developer/warehousing-api-updates-required.aspx
+#   Getting started / TLS   https://developer.mainfreight.com/global/en/global-home/getting-started.aspx
+#
+# Where the portal is silent, the gap is marked `x-unverified: true` with the
+# assumption stated. Those are the only places this client is guessing, and
+# each one is repeated in the README's "Known gaps" table.
+# ---------------------------------------------------------------------------
+
+info:
+  title: Mainfreight Warehousing API — Order (subset)
+  version: "1.1"
+  description: |
+    The subset of Warehousing API 1.1 that this reference client exercises: Order Create.
+    Order Update and Delete share the same body and are listed for completeness.
+
+    Transport: TLS 1.2 only ("Mainfreight APIs are secured by services via cryptographic
+    protocol TLS 1.2 only" — Getting Started). The client pins TLSv1.2/TLSv1.3.
+
+servers:
+  - url: https://api.mainfreight.com
+    description: Production / sandbox (same host; the API key determines the account)
+  - url: http://localhost:8089
+    description: Local WireMock standing in for the above
+
+security:
+  - SecretApiKey: []
+
+paths:
+  /warehousing/1.1/Customers/Order:
+    post:
+      summary: Order Create
+      operationId: createOrder
+      parameters:
+        - $ref: '#/components/parameters/Region'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Order' }
+            example:
+              orderReference: "ORD-10001"
+              customerOrderReference: "PO-55501"
+              warehouse: { code: "1041" }
+              customer: { code: "ACME" }
+              receiver:
+                code: "179707"
+                name: "Sage,Ashique"
+                address1: "1115 broadway floor 3"
+                place: "New York"
+                state: "NY"
+                postCode: "10010"
+                country: "US"
+              requiredDate: "2017-05-31"
+              orderLines:
+                - lineNo: 1
+                  units: 1.67
+                  product: { code: "SKU-001" }
+      responses:
+        '200':
+          description: The request was successfully processed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderResponse' }
+        '204':
+          description: Processed, no content in the response body.
+        '400':
+          description: |
+            Bad request. Input is invalid and should be changed before resubmitting.
+            The client treats this as a RECORD fault: reject, never retry.
+        '401':
+          description: |
+            Unauthorised — the request lacks valid credentials.
+            The client treats this as a SYSTEM/config fault, never a record fault:
+            it aborts the batch rather than rejecting good records.
+        '405':
+          description: Method Not Allowed.
+        '429':
+          description: |
+            Too many requests — rate limit reached.
+            The client treats this as transient: back off and retry.
+        '500':
+          description: Internal server error or malformed request. Transient — retry.
+    put:
+      summary: Order Update (documented; not implemented by this client yet)
+      operationId: updateOrder
+      parameters: [ { $ref: '#/components/parameters/Region' } ]
+      responses: { '200': { description: Updated } }
+    delete:
+      summary: Order Delete (documented; not implemented by this client yet)
+      operationId: deleteOrder
+      parameters: [ { $ref: '#/components/parameters/Region' } ]
+      responses: { '200': { description: Deleted } }
+
+components:
+  securitySchemes:
+    SecretApiKey:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Literal value: `Secret {API_KEY}`.'
+
+  parameters:
+    Region:
+      name: region
+      in: query
+      required: true
+      description: |
+        Routing parameter. Mandatory since 01 February 2023 — "any requests which do not
+        include a region parameter will fail". Must match the physical location of the
+        warehouse, not the customer's own location.
+      schema:
+        type: string
+        enum: [NZ, AU, US, EU, UK, AS]
+      examples:
+        NZ: { value: NZ, summary: New Zealand }
+        AU: { value: AU, summary: Australia }
+        US: { value: US, summary: United States / Canada }
+        EU: { value: EU, summary: Netherlands / Belgium }
+        UK: { value: UK, summary: United Kingdom }
+        AS: { value: AS, summary: Hong Kong / Japan / China }
+
+  schemas:
+    Order:
+      type: object
+      required: [orderReference, warehouse, customer, receiver, requiredDate, orderLines]
+      properties:
+        orderReference:
+          type: string
+          maxLength: 50
+          description: Unique order identifier. Used by this client as the idempotency key.
+        customerOrderReference: { type: string, maxLength: 50 }
+        receiverReference:      { type: string, maxLength: 50 }
+        crossDocReference:      { type: string, maxLength: 50 }
+        warehouse:
+          $ref: '#/components/schemas/CodeRef'
+          description: |
+            The portal types `warehouse.code` as integer, while its own sample sends a
+            quoted string. This client validates the code as numeric and serialises it as
+            a string, matching the published sample.
+        customer:  { $ref: '#/components/schemas/CodeRef' }
+        receiver:  { $ref: '#/components/schemas/Party' }
+        sender:    { $ref: '#/components/schemas/Party' }
+        soldTo:    { $ref: '#/components/schemas/Party' }
+        requiredDate: { type: string, format: date, description: 'yyyy-MM-dd' }
+        etaDate:      { type: string, format: date }
+        orderType:    { type: string, maxLength: 50 }
+        repCode:      { type: string, maxLength: 50 }
+        repName:      { type: string, maxLength: 50 }
+        deliveryInstructions: { type: string }
+        comment1: { type: string }
+        comment2: { type: string }
+        comment3: { type: string }
+        serviceLevel: { type: string }
+        urgent:       { type: boolean }
+        dutyFree:     { type: boolean }
+        callRequired: { type: boolean }
+        pallets: { type: integer }
+        weight:  { type: number }
+        volume:  { type: number }
+        vipEmailAddress: { type: string, maxLength: 500 }
+        customStockStatusCode: { type: string, maxLength: 50 }
+        externalSystemType: { $ref: '#/components/schemas/CodeRef' }
+        externalReferences:
+          type: array
+          items: { $ref: '#/components/schemas/ExternalReference' }
+        orderLines:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/OrderLine' }
+
+    OrderResponse:
+      allOf:
+        - $ref: '#/components/schemas/Order'
+        - type: object
+          properties:
+            id:
+              type: string
+              maxLength: 36
+              description: GUID assigned by Mainfreight; the handle for Update/Delete.
+
+    CodeRef:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, maxLength: 50 }
+
+    Party:
+      type: object
+      required: [code, address1, country]
+      properties:
+        code:     { type: string, maxLength: 50 }
+        name:     { type: string, maxLength: 50 }
+        address1: { type: string, maxLength: 50 }
+        address2: { type: string, maxLength: 50 }
+        place:    { type: string, maxLength: 50, description: 'City / suburb.' }
+        state:    { type: string, maxLength: 50 }
+        postCode: { type: string, maxLength: 50 }
+        country:  { type: string, maxLength: 50, description: 'ISO 3166-1 alpha-2 in every published sample.' }
+
+    OrderLine:
+      type: object
+      required: [lineNo, units, product]
+      properties:
+        lineNo:  { type: integer }
+        units:   { type: number, description: 'Decimal — the portal sample sends "1.67".' }
+        product: { $ref: '#/components/schemas/Product' }
+        packType:
+          type: string
+          description: |
+            x-unverified — the portal lists packType as an optional order-line string but
+            does not publish the allowed values. This client sends EACH / CARTON / PALLET.
+          x-unverified: true
+        backOrderUnits: { type: number }
+        weight:  { type: number }
+        volume:  { type: number }
+        retailPrice:   { type: number }
+        discountPrice: { type: number }
+        costPrice:     { type: number }
+        expiryDate:  { type: string, format: date }
+        packingDate: { type: string, format: date }
+        note: { type: string }
+
+    Product:
+      type: object
+      required: [code]
+      properties:
+        code:        { type: string, maxLength: 50 }
+        description: { type: string }
+
+    ExternalReference:
+      type: object
+      properties:
+        referenceType:
+          type: string
+          enum: [TradingPartnerId, Vendor, StoreNumber, Department, CustomerAccountNumber,
+                 PurchaseOrderNumber, Division, StoreName, StoreAddress1, StoreCity,
+                 StoreState, StorePostalCode]
+        value: { type: string }
+
+x-known-gaps:
+  - field: warehouse.code / customer.code
+    gap: No published list of valid codes; format is validated, membership is not.
+  - field: orderLines[].product.code
+    gap: SKU existence cannot be confirmed without a sandbox key (Stock On Hand lookup).
+  - field: success status
+    gap: |
+      The portal documents 200 and 204 as success and does not mention 201. This client
+      accepts any 2xx and reads `id` when a body is present.
+  - field: idempotency
+    gap: |
+      No idempotency header is documented. orderReference is the natural key and the
+      client keeps its own processed-log. A header name is configurable for when one exists.

@@ -1,0 +1,21 @@
+mfclient:
+  api:
+    base-url: http://localhost:9
+    api-key: test-key
+  feed:
+    input-dir: ./target/test-in
+    output-dir: ./target/test-out
+  idempotency:
+    store-path: ./target/test-state/processed.log
+  resilience:
+    retry:
+      wait-duration: 5ms
+    circuit-breaker:
+      wait-duration-in-open-state: 200ms
+    pause:
+      poll-interval: 20ms
+      max-wait: 5s
+
+logging:
+  level:
+    com.mfclient.warehousing: DEBUG

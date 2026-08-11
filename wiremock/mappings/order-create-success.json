@@ -1,0 +1,22 @@
+{
+  "priority": 5,
+  "request": {
+    "method": "POST",
+    "urlPath": "/warehousing/1.1/Customers/Order",
+    "queryParameters": {
+      "region": { "matches": "NZ|AU|US|EU|UK|AS" }
+    },
+    "headers": {
+      "Authorization": { "matches": "Secret .+" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "id": "{{randomValue type='UUID'}}",
+      "orderReference": "{{jsonPath request.body '$.orderReference'}}"
+    },
+    "transformers": ["response-template"]
+  }
+}

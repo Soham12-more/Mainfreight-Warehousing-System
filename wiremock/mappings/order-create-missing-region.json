@@ -1,0 +1,18 @@
+{
+  "priority": 2,
+  "request": {
+    "method": "POST",
+    "urlPath": "/warehousing/1.1/Customers/Order",
+    "queryParameters": {
+      "region": { "absent": true }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "code": "LOG000.000",
+      "message": "The region query parameter is required. Requests without it have failed since 01 February 2023."
+    }
+  }
+}

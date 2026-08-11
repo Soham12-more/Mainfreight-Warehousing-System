@@ -1,0 +1,7 @@
+orderReference,customerOrderReference,requiredDate,orderType,warehouseCode,customerCode,region,consigneeCode,consigneeName,addressLine1,city,state,postalCode,country,lineItems
+ORD-10001,PO-55501,2026-09-30,OUTBOUND,1041,ACME,NZ,CONS-100,Kiwi Retail Ltd,12 Victoria Street,Auckland,,1010,NZ,SKU-001:5:CARTON:12.5|SKU-002:3:EACH
+ORD-10002,PO-55502,2026-09-30,OUTBOUND,1041,ACME,NZ,CONS-101,Southern Supplies,88 Colombo Street,Christchurch,,8011,NZ,SKU-003:2:PALLET:480
+ORD-10003,PO-55503,2026-10-02,OUTBOUND,2210,ACME,AU,CONS-200,Harbour Trading Pty,5 George Street,Sydney,NSW,2000,AU,SKU-001:10:CARTON:25
+ORD-10004,,2026-10-05,INBOUND,2210,ACME,AU,CONS-201,Melbourne Depot,40 Flinders Lane,Melbourne,VIC,3000,AU,SKU-004:1:PALLET
+ORD-10005,PO-55505,2026-10-06,OUTBOUND,3300,ACME,US,CONS-300,Broadway Distribution,1115 Broadway Floor 3,New York,NY,10010,US,SKU-002:24:EACH:0.8|SKU-005:4:CARTON:9.2
+ORD-10006,PO-55506,2026-10-09,OUTBOUND,4400,ACME,UK,CONS-400,Thames Logistics,17 Long Acre,London,,WC2E 9LH,GB,SKU-006:6:CARTON:14

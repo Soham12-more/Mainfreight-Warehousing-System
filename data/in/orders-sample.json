@@ -1,0 +1,39 @@
+[
+  {
+    "orderReference": "ORD-30001",
+    "customerOrderReference": "PO-77701",
+    "requiredDate": "2026-10-12",
+    "orderType": "OUTBOUND",
+    "warehouseCode": "1041",
+    "customerCode": "ACME",
+    "region": "NZ",
+    "consigneeCode": "CONS-500",
+    "consigneeName": "JSON Feed Ltd",
+    "addressLine1": "1 Format Street",
+    "city": "Wellington",
+    "postalCode": "6011",
+    "country": "NZ",
+    "lineItems": [
+      { "sku": "SKU-101", "quantity": 4, "unitOfMeasure": "CARTON", "weightKg": 8.4 },
+      { "sku": "SKU-102", "quantity": 12, "unitOfMeasure": "EACH" }
+    ]
+  },
+  {
+    "orderReference": "ORD-30002",
+    "requiredDate": "2026-10-13",
+    "orderType": "INBOUND",
+    "warehouseCode": "2210",
+    "customerCode": "ACME",
+    "region": "AU",
+    "consigneeCode": "CONS-501",
+    "consigneeName": "Second JSON Order",
+    "addressLine1": "2 Format Street",
+    "city": "Brisbane",
+    "state": "QLD",
+    "postalCode": "4000",
+    "country": "AU",
+    "lineItems": [
+      { "sku": "SKU-103", "quantity": 1, "unitOfMeasure": "PALLET", "weightKg": 320 }
+    ]
+  }
+]

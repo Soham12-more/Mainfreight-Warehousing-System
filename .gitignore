@@ -1,0 +1,17 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Runtime output — reports and idempotency state are per-run artifacts, not source.
+data/out/*
+!data/out/.gitkeep
+data/state/*
+!data/state/.gitkeep
+
+.env
+*.log

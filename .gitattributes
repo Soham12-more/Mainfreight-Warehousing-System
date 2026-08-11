@@ -1,0 +1,17 @@
+# Normalise line endings so the repo is identical on every platform.
+* text=auto
+
+# These must be LF in the repo whatever the checkout platform: a shell script or a
+# Dockerfile stored with CRLF fails to run on Linux and macOS.
+mvnw           text eol=lf
+*.sh           text eol=lf
+Dockerfile     text eol=lf
+*.yml          text eol=lf
+*.yaml         text eol=lf
+
+# Windows-only script; CRLF is correct here.
+mvnw.cmd       text eol=crlf
+
+# Never touched.
+*.jar          binary
+*.docx         binary
